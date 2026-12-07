@@ -1,0 +1,110 @@
+name: release
+
+# Builds mydesk.exe, signs it when signing is configured and attaches it to the GitHub
+# Release of the tag. Configuration (Settings → Secrets and variables → Actions):
+#   secrets MYDESK_DEFAULT_SERVER, MYDESK_UPDATE_URL  compiled into the exe;
+#   secret SIGNPATH_API_TOKEN + variable SIGNPATH_ORGANIZATION_ID  SignPath Foundation;
+#   or secrets WINDOWS_PFX_BASE64 + WINDOWS_PFX_PASSWORD  own certificate (signtool).
+# Without signing configuration the exe is released unsigned with a warning.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build, sign and release (Windows)
+    runs-on: windows-latest
+    env:
+      MYDESK_DEFAULT_SERVER: ${{ secrets.MYDESK_DEFAULT_SERVER }}
+      MYDESK_UPDATE_URL: ${{ secrets.MYDESK_UPDATE_URL }}
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+      WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check build settings
+        shell: bash
+        run: |
+          [ -n "$MYDESK_DEFAULT_SERVER" ] || echo "::warning::MYDESK_DEFAULT_SERVER is not set: the exe has no built-in server"
+          [ -n "$MYDESK_UPDATE_URL" ] || echo "::warning::MYDESK_UPDATE_URL is not set: the exe never checks for updates"
+
+      - run: cargo build --release -p mydesk
+
+      - name: Collect the exe
+        shell: bash
+        run: mkdir -p out && cp target/release/mydesk.exe out/mydesk.exe
+
+      - id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: mydesk-unsigned
+          path: out/mydesk.exe
+
+      - name: Sign with SignPath
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: mydesk
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: exe
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Use the SignPath result
+        if: env.SIGNPATH_API_TOKEN != ''
+        shell: bash
+        run: cp signed/mydesk.exe out/mydesk.exe
+
+      - name: Sign with own certificate
+        if: env.SIGNPATH_API_TOKEN == '' && env.WINDOWS_PFX_BASE64 != ''
+        shell: pwsh
+        env:
+          WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          & $signtool.FullName sign /f $pfx /p $env:WINDOWS_PFX_PASSWORD /fd sha256 `
+            /tr http://timestamp.digicert.com /td sha256 `
+            /d MyDesk /du https://github.com/Atmden/mydesk out\mydesk.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $signtool.FullName verify /pa out\mydesk.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Remove the certificate
+        if: always()
+        shell: pwsh
+        run: Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $env:RUNNER_TEMP "codesign.pfx")
+
+      - name: Warn about missing signature
+        if: env.SIGNPATH_API_TOKEN == '' && env.WINDOWS_PFX_BASE64 == ''
+        shell: bash
+        run: echo "::warning::mydesk.exe is not signed (no SIGNPATH_API_TOKEN or WINDOWS_PFX_BASE64)"
+
+      - name: Checksum
+        shell: bash
+        run: cd out && sha256sum mydesk.exe > mydesk.exe.sha256 && cat mydesk.exe.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mydesk-windows-x86_64
+          path: out/
+
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/mydesk.exe
+            out/mydesk.exe.sha256

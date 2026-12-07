@@ -1,0 +1,64 @@
+# MyDesk landing page and downloads. Copy to /etc/nginx/sites-available/<your-domain>,
+# replace desk.example.com with your domain and symlink it into sites-enabled.
+# Certificate: certbot certonly --webroot -w /var/www/letsencrypt -d desk.example.com
+# Ports 21116/21117 (rendezvous/relay) are served by the mydesk-server container, not by nginx.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name desk.example.com;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/letsencrypt;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    # nginx 1.24 on the host: http2 is a listen parameter.
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name desk.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/desk.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/desk.example.com/privkey.pem;
+    ssl_trusted_certificate /etc/letsencrypt/live/desk.example.com/chain.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+
+    root /var/www/mydesk-site;
+    index index.html;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'" always;
+
+    gzip on;
+    gzip_types text/css image/svg+xml application/json;
+
+    location = /index.html {
+        add_header Cache-Control "no-cache" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'" always;
+    }
+
+    location /download/ {
+        types { application/vnd.microsoft.portable-executable exe; application/json json; }
+        add_header Content-Disposition "attachment" always;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    access_log /var/log/nginx/mydesk.access.log;
+    error_log  /var/log/nginx/mydesk.error.log;
+}

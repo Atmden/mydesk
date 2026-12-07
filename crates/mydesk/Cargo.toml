@@ -1,0 +1,42 @@
+[package]
+name = "mydesk"
+description = "MyDesk remote desktop: GUI, Windows service and session agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "mydesk"
+path = "src/main.rs"
+
+[dependencies]
+mydesk-proto.workspace = true
+mydesk-core.workspace = true
+mydesk-win.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+postcard.workspace = true
+toml.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap.workspace = true
+eframe.workspace = true
+arboard.workspace = true
+hex.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+# On Windows the windows are drawn with Direct3D 12 through wgpu: with OpenGL some
+# systems showed borderless windows shifted by the size of the standard frame.
+[target.'cfg(windows)'.dependencies]
+eframe = { workspace = true, features = ["wgpu"] }
+wgpu = { version = "22", default-features = false, features = ["dx12", "wgsl"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[build-dependencies]
+embed-resource.workspace = true

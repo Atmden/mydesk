@@ -1,0 +1,25 @@
+# cd deploy && docker compose up -d --build
+services:
+  mydesk-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: mydesk-server
+    restart: unless-stopped
+    ports:
+      - "21116:21116"   # rendezvous: ID registration and signalling
+      - "21117:21117"   # relay
+    environment:
+      RUST_LOG: info
+      # Uncomment if clients must reach the relay under a different host name:
+      # MYDESK_RELAY_HOST: relay.example.com
+      # Relay limits (0 or unset: no limit) and IDs exempt from them:
+      # MYDESK_RELAY_MAX_MINUTES: "60"
+      # MYDESK_RELAY_RATE_KBIT: "4000"
+      # MYDESK_RELAY_PER_ID: "3"
+      # MYDESK_UNLIMITED_FILE: /data/unlimited_ids.txt
+    volumes:
+      - mydesk-data:/data
+
+volumes:
+  mydesk-data:

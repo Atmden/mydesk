@@ -1,0 +1,19 @@
+[package]
+name = "mydesk-proto"
+description = "MyDesk wire protocol: messages, framing and end-to-end crypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+postcard.workspace = true
+tokio.workspace = true
+rand.workspace = true
+snow.workspace = true
+spake2.workspace = true
+ed25519-dalek.workspace = true
+hmac.workspace = true
+sha2.workspace = true

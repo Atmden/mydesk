@@ -1,0 +1,13 @@
+/target
+*.redb
+*.log
+/dist
+/.build-windows
+# Local deployment settings and secrets (see deploy/local.env.example).
+/deploy/local.env
+/deploy/local/
+.env
+*.pfx
+*.p12
+*.key
+*.pass

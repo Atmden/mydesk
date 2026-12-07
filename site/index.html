@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyDesk — удалённый доступ к компьютеру</title>
+<meta name="description" content="MyDesk — быстрый и защищённый удалённый доступ к компьютерам Windows. Подключение по ID, передача файлов, несколько сеансов, сквозное шифрование.">
+<meta property="og:title" content="MyDesk — удалённый доступ к компьютеру">
+<meta property="og:description" content="Подключение по ID, передача файлов, несколько сеансов, сквозное шифрование. Один exe без установки, открытый исходный код.">
+<meta property="og:image" content="/icon.png">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/icon.png">
+<style>
+:root {
+  --bg: #0b1220;
+  --bg2: #0f1a2e;
+  --card: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #e8eef9;
+  --muted: #9aa8c0;
+  --blue: #2563eb;
+  --teal: #0d9488;
+  --accent: linear-gradient(135deg, #3b82f6 0%, #14b8a6 100%);
+  --radius: 18px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(37, 99, 235, 0.28), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(13, 148, 136, 0.20), transparent 60%),
+    var(--bg);
+  min-height: 100vh;
+}
+a { color: inherit; }
+.wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+
+/* nav */
+nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: rgba(11, 18, 32, 0.6); border-bottom: 1px solid var(--border); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; text-decoration: none; }
+.brand img { width: 32px; height: 32px; }
+nav .links { display: flex; gap: 26px; align-items: center; }
+nav .links a { color: var(--muted); text-decoration: none; font-size: 15px; }
+nav .links a:hover { color: var(--text); }
+nav .links a.btn { color: #fff; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 16px 28px; border-radius: 14px; border: 0;
+  background: var(--accent); color: #fff; text-decoration: none;
+  font-weight: 650; font-size: 17px;
+  box-shadow: 0 10px 30px rgba(37, 99, 235, 0.35);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 14px 38px rgba(37, 99, 235, 0.45); }
+.btn.small { padding: 9px 16px; font-size: 14px; border-radius: 10px; box-shadow: none; }
+.btn svg { width: 22px; height: 22px; flex: none; }
+.btn .sub { display: block; font-weight: 450; font-size: 13px; opacity: .85; }
+
+/* hero */
+.hero { padding: 90px 0 70px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+.pill { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 14px; }
+.pill b { color: #5eead4; font-weight: 600; }
+h1 { font-size: clamp(38px, 5.2vw, 60px); line-height: 1.07; letter-spacing: -0.02em; margin: 20px 0 18px; }
+h1 .grad { background: var(--accent); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { font-size: 19px; color: var(--muted); max-width: 560px; margin: 0 0 32px; }
+.meta { margin-top: 16px; color: var(--muted); font-size: 14px; }
+.meta span + span::before { content: "·"; margin: 0 8px; opacity: .6; }
+
+/* app mockup */
+.mock { position: relative; }
+.mock::before { content: ""; position: absolute; inset: -30px; background: var(--accent); filter: blur(70px); opacity: .25; border-radius: 40px; }
+.window { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #1b1d22; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); }
+.titlebar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #24262c; font-size: 13px; color: #c9cfd9; }
+.titlebar img { width: 16px; height: 16px; }
+.titlebar .dots { margin-left: auto; display: flex; gap: 6px; }
+.titlebar .dots i { width: 11px; height: 11px; border-radius: 3px; background: #3a3d45; display: block; }
+.app { padding: 22px 24px 26px; font-size: 14px; color: #c5cad3; }
+.app h4 { margin: 0 0 10px; font-weight: 500; color: #9aa3b2; font-size: 15px; }
+.idrow { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
+.idrow .id { font: 700 34px/1.1 ui-monospace, "Cascadia Code", Consolas, monospace; color: #fff; letter-spacing: .04em; }
+.pwd { font: 20px ui-monospace, Consolas, monospace; color: #e5e7eb; }
+.field { margin: 8px 0; display: flex; gap: 12px; align-items: center; }
+.field label { width: 96px; color: #9aa3b2; }
+.field .input { flex: 1; height: 30px; border-radius: 6px; background: #101114; border: 1px solid #2c2f36; padding: 4px 10px; font: 14px ui-monospace, Consolas, monospace; color: #d1d5db; }
+.app hr { border: 0; border-top: 1px solid #30333a; margin: 18px 0; }
+.connect { display: inline-block; margin-left: 108px; padding: 6px 14px; background: #2b2e35; border-radius: 6px; color: #e5e7eb; }
+.recent { margin-top: 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 6px 14px; font-size: 13px; }
+.recent .rid { font-family: ui-monospace, Consolas, monospace; color: #fff; }
+.status { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-top: 1px solid #30333a; font-size: 12.5px; color: #9aa3b2; }
+.status i { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; display: block; box-shadow: 0 0 10px #22c55e; }
+
+/* sections */
+section { padding: 70px 0; }
+.section-head { text-align: center; max-width: 680px; margin: 0 auto 46px; }
+.section-head h2 { font-size: clamp(30px, 3.6vw, 40px); letter-spacing: -0.01em; margin: 0 0 12px; line-height: 1.15; }
+.section-head p { color: var(--muted); margin: 0; font-size: 17px; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { padding: 26px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border); transition: border-color .2s, transform .2s; }
+.card:hover { border-color: rgba(94, 234, 212, 0.35); transform: translateY(-3px); }
+.card .ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: rgba(59, 130, 246, 0.14); color: #60a5fa; margin-bottom: 16px; }
+.card .ico svg { width: 24px; height: 24px; }
+.card h3 { margin: 0 0 8px; font-size: 18.5px; }
+.card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
+.step { position: relative; padding: 28px 26px 26px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border); }
+.step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); font-weight: 700; margin-bottom: 14px; }
+.step h3 { margin: 0 0 6px; font-size: 18px; }
+.step p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+.security { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.security ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.security li { display: flex; gap: 12px; color: var(--muted); }
+.security li svg { width: 22px; height: 22px; flex: none; color: #5eead4; margin-top: 2px; }
+.security li b { color: var(--text); font-weight: 600; }
+.lock { border-radius: 22px; padding: 34px; background: linear-gradient(160deg, rgba(37, 99, 235, 0.16), rgba(13, 148, 136, 0.10)); border: 1px solid var(--border); font: 14px/1.9 ui-monospace, Consolas, monospace; color: #b6c2d6; }
+.lock .ok { color: #5eead4; }
+
+section.tight { padding: 10px 0 40px; }
+.note { border-radius: var(--radius); padding: 26px 28px; background: rgba(234, 179, 8, 0.07); border: 1px solid rgba(234, 179, 8, 0.25); }
+.note h3 { margin: 0 0 8px; font-size: 18px; }
+.note p, .note li { color: #d6cfae; font-size: 15.5px; }
+.note ol { margin: 8px 0 0; padding-left: 20px; }
+code { font: 14px ui-monospace, Consolas, monospace; background: rgba(255, 255, 255, 0.07); padding: 2px 6px; border-radius: 6px; }
+
+.cta { text-align: center; padding: 64px 30px; border-radius: 26px; background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(13, 148, 136, 0.18)); border: 1px solid var(--border); }
+.cta h2 { font-size: clamp(28px, 3.4vw, 38px); margin: 0 0 10px; }
+.cta p { color: var(--muted); margin: 0 0 28px; }
+.hash { margin-top: 18px; font-size: 12.5px; color: var(--muted); word-break: break-all; }
+
+footer { padding: 36px 0 50px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); margin-top: 40px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding-top: 56px; }
+  .grid, .steps { grid-template-columns: 1fr 1fr; }
+  .security { grid-template-columns: 1fr; }
+  nav .links a:not(.btn) { display: none; }
+}
+@media (max-width: 600px) {
+  .grid, .steps { grid-template-columns: 1fr; }
+  .connect { margin-left: 0; }
+  .idrow .id { font-size: 26px; }
+  .idrow { flex-wrap: wrap; gap: 4px 12px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="/icon.png" alt="">MyDesk</a>
+    <div class="links">
+      <a href="#features">Возможности</a>
+      <a href="#start">Как начать</a>
+      <a href="#security">Безопасность</a>
+      <a href="https://github.com/Atmden/mydesk" rel="noopener">GitHub</a>
+      <a class="btn small" href="/download/mydesk.exe" download>Скачать</a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <div>
+    <span class="pill"><b>●</b> Версия {{VERSION}} для Windows</span>
+    <h1>Удалённый доступ <span class="grad">к любому компьютеру</span> за секунды</h1>
+    <p class="lead">Сообщите ID и пароль — и управляйте компьютером так, будто сидите за ним. Файлы, буфер обмена, несколько мониторов и сеансов, сквозное шифрование.</p>
+    <a class="btn" href="/download/mydesk.exe" download>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3V5.5zm0 13 7.5 1.1v-7H3v5.9zm8.4 1.2L21 21v-8.4h-9.6v7.1zm0-15.4v7.2H21V3l-9.6 1.3z"/></svg>
+      <span>Скачать для Windows<span class="sub">mydesk.exe · {{SIZE}}</span></span>
+    </a>
+    <div class="meta"><span>Windows 10 и 11, 64-бит</span><span>Без установки</span><span>Бесплатно</span><span>Открытый исходный код (AGPL-3.0)</span></div>
+  </div>
+
+  <div class="mock" aria-hidden="true">
+    <div class="window">
+      <div class="titlebar"><img src="/icon.png" alt="">MyDesk<span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="app">
+        <h4>Этот компьютер</h4>
+        <div class="idrow"><span style="color:#9aa3b2">Ваш ID:</span><span class="id">482 915 306</span></div>
+        <div class="idrow"><span style="color:#9aa3b2">Пароль:</span><span class="pwd">k7m2xq9p</span></div>
+        <hr>
+        <h4>Управлять удалённым компьютером</h4>
+        <div class="field"><label>ID партнёра</label><div class="input">731 044 862</div></div>
+        <div class="field"><label>Пароль</label><div class="input">••••••••</div></div>
+        <span class="connect">Подключиться</span>
+        <hr>
+        <h4>Недавние подключения</h4>
+        <div class="recent">
+          <span class="rid">731 044 862</span><span>BUH-PC</span><span>5 мин назад</span>
+          <span class="rid">205 677 190</span><span>SERVER-01</span><span>2 ч назад</span>
+        </div>
+      </div>
+      <div class="status"><i></i>сервер подключён</div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Всё, что нужно для удалённой работы</h2>
+      <p>Лёгкая программа без установки, свой сервер и никаких лишних настроек.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>Подключение по ID</h3>
+        <p>У каждого компьютера постоянный 9-значный ID. Не нужно знать IP-адреса и настраивать роутер.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>Сквозное шифрование</h3>
+        <p>Данные шифруются между компьютерами. Пароль не передаётся по сети — даже в зашифрованном виде.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg></div>
+        <h3>Передача файлов</h3>
+        <p>Двухпанельный менеджер: отправляйте и скачивайте файлы в обе стороны с индикатором прогресса.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="9" height="7" rx="1.5"/><rect x="13" y="4" width="9" height="7" rx="1.5"/><rect x="2" y="13" width="9" height="7" rx="1.5"/><rect x="13" y="13" width="9" height="7" rx="1.5"/></svg></div>
+        <h3>Несколько сеансов</h3>
+        <p>Управляйте сразу несколькими компьютерами — каждый в своём окне. История подключений всегда под рукой.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></div>
+        <h3>Мониторы и полный экран</h3>
+        <p>Переключайтесь между мониторами удалённого компьютера или смотрите все сразу. Полноэкранный режим.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <h3>Доступ без присутствия</h3>
+        <p>Установите службу и постоянный пароль — подключайтесь к серверам и рабочим ПК в любое время, даже к экрану входа.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Начать — три шага</h2>
+      <p>Никаких регистраций и аккаунтов.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3>Скачайте и запустите</h3>
+        <p>Один файл <code>mydesk.exe</code> на обоих компьютерах. Установка не нужна.</p>
+      </div>
+      <div class="step">
+        <h3>Сообщите ID и пароль</h3>
+        <p>На удалённом компьютере программа сразу покажет его ID и одноразовый пароль.</p>
+      </div>
+      <div class="step">
+        <h3>Подключитесь</h3>
+        <p>Введите ID и пароль партнёра и нажмите «Подключиться». Или оставьте пароль пустым — партнёр подтвердит подключение сам.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="security">
+  <div class="wrap security">
+    <div>
+      <div class="section-head" style="text-align:left;margin:0 0 26px">
+        <h2>Безопасность по умолчанию</h2>
+        <p>Свой сервер, современная криптография и полный контроль над тем, кто подключается.</p>
+      </div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Шифрование Noise</b> (X25519, ChaCha20-Poly1305) между компьютерами — сервер видит только шифротекст.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Проверка пароля SPAKE2</b> — пароль невозможно перехватить, а подбор ограничен пятью попытками в минуту.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Подтверждение вручную</b> — без пароля подключиться можно, только если пользователь нажмёт «Разрешить».</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Одноразовый пароль</b> меняется одним нажатием, постоянный хранится в зашифрованном виде.</span></li>
+      </ul>
+    </div>
+    <div class="lock" aria-hidden="true">
+      <div>→ connect 731 044 862</div>
+      <div>&nbsp;&nbsp;noise: XX_25519_ChaChaPoly_BLAKE2s</div>
+      <div>&nbsp;&nbsp;peer key verified <span class="ok">✓</span></div>
+      <div>&nbsp;&nbsp;spake2 password proof <span class="ok">✓</span></div>
+      <div>&nbsp;&nbsp;relay sees: <span style="color:#94a3b8">a3 f9 07 1c 5e … (encrypted)</span></div>
+      <div><span class="ok">● session established</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="note">
+      <h3>Windows показывает «Система Windows защитила ваш компьютер»?</h3>
+      <p>Это обычное предупреждение SmartScreen для новых программ, которые ещё не набрали репутацию у Microsoft. Чтобы запустить MyDesk:</p>
+      <ol>
+        <li>нажмите <b>«Подробнее»</b>, затем <b>«Выполнить в любом случае»</b> — это нужно сделать один раз;</li>
+        <li>или заранее откройте свойства файла и отметьте <b>«Разблокировать»</b> (в PowerShell: <code>Unblock-File .\mydesk.exe</code>).</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta">
+      <h2>Готовы подключиться?</h2>
+      <p>Скачайте MyDesk на оба компьютера — и через минуту вы уже за удалённым рабочим столом.</p>
+      <a class="btn" href="/download/mydesk.exe" download>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3V5.5zm0 13 7.5 1.1v-7H3v5.9zm8.4 1.2L21 21v-8.4h-9.6v7.1zm0-15.4v7.2H21V3l-9.6 1.3z"/></svg>
+        <span>Скачать MyDesk {{VERSION}}<span class="sub">Windows 10/11 · {{SIZE}} · {{DATE}}</span></span>
+      </a>
+      <div class="hash">SHA-256: {{SHA256}}</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© MyDesk · <a href="https://github.com/Atmden/mydesk" rel="noopener">Исходный код на GitHub</a> · лицензия AGPL-3.0</span>
+    <span>Сервер: {{SERVER}}</span>
+  </div>
+</footer>
+
+</body>
+</html>

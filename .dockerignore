@@ -1,0 +1,8 @@
+target
+.git
+.build-windows
+dist
+/deploy/local.env
+/deploy/local
+*.pfx
+*.p12

@@ -241,7 +241,8 @@ https://signpath.org/apply в проекте SignPath заводится artifac
 одиночного PE-файла (slug `exe`) и signing policy `release-signing`, а в GitHub —
 секрет `SIGNPATH_API_TOKEN` и переменная `SIGNPATH_ORGANIZATION_ID`. Тогда
 `release.yml` отправляет собранный exe на подпись и выкладывает в релиз подписанный.
-Издателем в подписи указывается SignPath Foundation.
+Издателем в подписи указывается SignPath Foundation. Правила подписи и заявление о конфиденциальности —
+в разделе [Code signing policy](#code-signing-policy).
 
 **Свой сертификат (PFX).**
 
@@ -500,3 +501,41 @@ MyDesk распространяется под лицензией [GNU Affero Ge
 можно бесплатно. Кто распространяет изменённую версию или предоставляет к ней доступ
 по сети (например, запускает изменённый сервер для других), обязан открыть исходный код
 своих изменений под той же лицензией.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/).
+
+Only executables built by the [release workflow](.github/workflows/release.yml) of this
+repository from a tagged commit are signed. Every signing request is approved manually.
+
+Team roles:
+
+- Committers and reviewers: [Atmden](https://github.com/Atmden)
+- Approvers: [Atmden](https://github.com/Atmden)
+
+All team members use multi-factor authentication for GitHub and SignPath.
+
+### Privacy policy
+
+MyDesk connects to other systems only to provide its function, remote access, and to
+check for updates:
+
+- **Rendezvous server.** While MyDesk is running, it stays connected to the server
+  configured in its settings (by default the one compiled into the build). The server
+  receives the device's public keys and the ID bound to them, the local network
+  addresses used for direct connections, the client's IP address, and the ID of the
+  computer the user connects to. The server stores public keys and IDs; its logs record
+  IP addresses, IDs and which IDs opened sessions with each other, with timestamps.
+- **Relay.** When a direct connection is not possible, session traffic passes through the
+  relay of the same server. It is end-to-end encrypted: the server cannot read screen
+  contents, input, clipboard or transferred files.
+- **Update check.** Official builds request `latest.json` from the project's download
+  site at start and every 6 hours; the request contains no data about the user or the
+  device beyond what any HTTPS request carries: the IP address and the user agent
+  `MyDesk/<version>`.
+  Builds without `MYDESK_UPDATE_URL` never check for updates.
+
+MyDesk sends no telemetry, usage statistics or crash reports. Anyone can run their own
+server (see «Сервер») and point MyDesk at it in ⚙ Settings → Server.
